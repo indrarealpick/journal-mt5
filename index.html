@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trading Journal Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#13151f;--card:#1a1d2e;--card2:#1f2235;--modal:#181b2a;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --text:#eef0f8;--text2:#7b80a0;--text3:#3e4260;
+  --green:#3dd68c;--gbg:rgba(61,214,140,0.1);--gbr:rgba(61,214,140,0.25);
+  --red:#ff5c5c;--rbg:rgba(255,92,92,0.1);--rbr:rgba(255,92,92,0.25);
+  --yellow:#ffd166;--ybg:rgba(255,209,102,0.1);--ybr:rgba(255,209,102,0.25);
+  --blue:#6c8fff;--bbg:rgba(108,143,255,0.1);--bbr:rgba(108,143,255,0.25);
+  --purple:#a78bfa;--pbg:rgba(167,139,250,0.1);--pbr:rgba(167,139,250,0.25);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);min-height:100vh;padding:16px 14px 60px;}
+.wrap{max-width:520px;margin:0 auto;}
+
+/* Header */
+.hdr{display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(135deg,#1e2340,#242b50);
+  border-radius:20px;padding:16px 18px;margin-bottom:12px;
+  border:1px solid rgba(108,143,255,0.15);box-shadow:0 4px 24px rgba(0,0,0,0.3);}
+.hdr h1{font-size:18px;font-weight:900;color:#fff;letter-spacing:-.3px;}
+.hdr h1 span{background:linear-gradient(90deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hdr p{font-size:10px;color:var(--text3);margin-top:2px;}
+.btn-new{background:var(--blue);color:#fff;border:none;border-radius:11px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(108,143,255,0.35);}
+
+/* Balance Hero */
+.bal-hero{
+  background:linear-gradient(135deg,#1a2550 0%,#1e3060 50%,#1a2040 100%);
+  border:1px solid rgba(108,143,255,0.2);border-radius:20px;
+  padding:18px;margin-bottom:12px;box-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+.bal-hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.bal-label{font-size:9px;color:#3e4260;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:4px;}
+.bal-amount{font-size:32px;font-weight:900;letter-spacing:-1px;line-height:1;}
+.bal-growth{font-size:12px;font-weight:700;margin-top:4px;}
+.bal-start{font-size:10px;color:#3e4260;}
+.bal-edit-btn{background:rgba(108,143,255,0.15);border:1px solid rgba(108,143,255,0.25);border-radius:9px;color:#6c8fff;font-size:11px;font-weight:700;padding:7px 12px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.bal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.bal-cell{background:rgba(0,0,0,0.2);border-radius:10px;padding:9px 6px;text-align:center;}
+.bal-cell .bl{font-size:8px;color:#3e4260;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.bal-cell .bv{font-size:13px;font-weight:800;}
+.bal-bar-wrap{background:rgba(255,255,255,0.07);border-radius:6px;height:5px;margin-top:12px;overflow:hidden;}
+.bal-bar{height:100%;border-radius:6px;transition:width .5s;}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px 6px;text-align:center;}
+.sc .v{font-size:18px;font-weight:900;}
+.sc .l{font-size:9px;color:var(--text3);margin-top:2px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;}
+
+/* Growth chart */
+.growth-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.growth-title{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.growth-bars{display:flex;align-items:flex-end;gap:3px;height:60px;}
+.gbar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.gbar{width:100%;border-radius:3px 3px 0 0;min-height:3px;}
+.gbar-lbl{font-size:7px;color:var(--text3);}
+
+/* Section label */
+.sec{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin:14px 0 8px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.04);}
+
+/* Monthly card */
+.mc{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 14px;margin-bottom:8px;}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.mn{font-weight:800;font-size:13px;color:#fff;}
+.mw{font-weight:900;font-size:16px;}
+.mr{display:flex;background:rgba(0,0,0,0.15);border-radius:9px;overflow:hidden;border:1px solid var(--border);}
+.mce{flex:1;padding:8px 4px;border-right:1px solid var(--border);text-align:center;}
+.mce:last-child{border-right:none;}
+.mce .ml{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px;}
+.mce .mv{font-size:12px;font-weight:800;}
+.wbar{background:rgba(255,255,255,0.06);border-radius:4px;height:3px;margin-top:9px;overflow:hidden;}
+.wbarf{height:100%;border-radius:4px;transition:width .5s;}
+
+/* Empty */
+.empty{background:var(--card);border:1.5px dashed rgba(255,255,255,0.07);border-radius:16px;padding:40px 20px;text-align:center;}
+.empty .ico{font-size:32px;margin-bottom:8px;}
+.empty p{font-size:13px;color:var(--text3);line-height:1.6;}
+
+/* Trade card */
+.tc{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:14px;margin-bottom:9px;border-left:4px solid #2a2d40;transition:transform .15s;}
+.tc:hover{transform:translateY(-1px);}
+.tt{display:flex;justify-content:space-between;align-items:flex-start;}
+.tbadges{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:3px;}
+.tpair{font-weight:800;font-size:15px;color:#fff;}
+.badge{border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;}
+.tdate{font-size:10px;color:var(--text3);margin-top:1px;}
+.tright{text-align:right;}
+.trrv{font-weight:900;color:var(--blue);font-size:17px;}
+.trrl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;}
+.tpnl{font-weight:800;font-size:13px;margin-top:1px;}
+.tbal{font-size:10px;color:var(--text3);margin-top:1px;}
+.prow{display:flex;background:rgba(0,0,0,0.15);border-radius:9px;overflow:hidden;margin-top:10px;border:1px solid var(--border);}
+.pcell{flex:1;padding:8px 4px;border-right:1px solid var(--border);text-align:center;}
+.pcell:last-child{border-right:none;}
+.pcell .pl{font-size:8px;color:var(--text3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.3px;}
+.pcell .pv{font-size:11px;font-weight:800;}
+.tsetup{display:inline-block;background:var(--pbg);border:1px solid var(--pbr);color:var(--purple);border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700;margin-top:6px;}
+.tnotes{margin-top:7px;background:rgba(255,255,255,0.03);border-radius:7px;padding:6px 10px;font-size:11px;color:var(--text2);}
+.ta{display:flex;gap:8px;margin-top:9px;}
+.btn-ed{background:var(--bbg);border:1px solid var(--bbr);border-radius:8px;color:var(--blue);cursor:pointer;font-size:11px;padding:5px 12px;font-weight:700;font-family:inherit;}
+.btn-dl{background:none;border:none;color:var(--red);cursor:pointer;font-size:11px;padding:5px 0;font-family:inherit;}
+
+/* Modal overlay */
+.overlay{position:fixed;inset:0;background:rgba(5,7,15,0.85);backdrop-filter:blur(10px);z-index:50;display:flex;align-items:flex-end;justify-content:center;}
+.modal{background:var(--modal);border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:0 0 24px;max-height:95vh;overflow-y:auto;border-top:1px solid rgba(108,143,255,0.12);box-shadow:0 -8px 48px rgba(0,0,0,0.5);}
+.modal-handle{width:36px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;margin:14px auto 0;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 0;}
+.modal-title{font-weight:900;font-size:15px;color:#fff;}
+.btn-close{background:rgba(255,255,255,0.07);border:none;border-radius:8px;color:var(--text2);padding:5px 10px;cursor:pointer;font-size:15px;font-family:inherit;}
+
+/* Form */
+.fbody{padding:14px 18px 0;}
+.fsec{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin:14px 0 10px;display:flex;align-items:center;gap:8px;}
+.fsec::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.05);}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field{margin-bottom:10px;}
+.field label{font-size:10px;color:var(--text2);display:block;margin-bottom:5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;}
+.iw{position:relative;}
+.iw input{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;color:#fff;font-family:inherit;outline:none;transition:border-color .15s;}
+.iw input:focus{border-color:var(--blue);background:rgba(108,143,255,0.07);}
+.iw input::placeholder{color:var(--text3);font-weight:400;font-size:13px;}
+.iw .sfx{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text2);font-weight:600;pointer-events:none;}
+textarea.inp{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px;font-size:13px;color:#fff;font-family:inherit;outline:none;resize:none;}
+textarea.inp:focus{border-color:var(--blue);}
+
+/* Direction toggle */
+.dir-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dir-btn{padding:11px;border-radius:11px;border:1.5px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text2);transition:all .15s;}
+.dir-btn.long{border-color:var(--green);background:var(--gbg);color:var(--green);}
+.dir-btn.short{border-color:var(--red);background:var(--rbg);color:var(--red);}
+
+/* RR chips */
+.rr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.rr-chip{padding:9px 4px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text2);text-align:center;transition:all .15s;}
+.rr-chip.act{border-color:var(--blue);background:var(--bbg);color:var(--blue);font-weight:800;}
+
+/* Risk chips */
+.risk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+.risk-chip{padding:8px 4px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text2);text-align:center;transition:all .15s;}
+.risk-chip.act{border-color:var(--yellow);background:var(--ybg);color:var(--yellow);font-weight:800;}
+
+/* Calc box */
+.calc-box{background:var(--card2);border:1px solid rgba(255,255,255,0.07);border-radius:13px;overflow:hidden;margin:4px 0 10px;display:none;}
+.calc-hdr{background:rgba(0,0,0,0.3);padding:8px 13px;font-size:9px;color:var(--text3);letter-spacing:1.5px;font-weight:700;text-transform:uppercase;}
+.calc-row{display:grid;grid-template-columns:1fr 1fr 1fr;}
+.calc-cell{padding:10px 12px;border-right:1px solid rgba(255,255,255,0.04);}
+.calc-cell:last-child{border-right:none;}
+.clbl{font-size:8px;color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px;}
+.cval{font-size:13px;font-weight:800;}
+
+/* Est boxes */
+.est-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.est-box{border-radius:11px;padding:12px 13px;}
+.est-lbl{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.est-val{font-size:19px;font-weight:900;}
+.est-sub{font-size:10px;margin-top:2px;}
+
+/* Compounding preview inside form */
+.cpd-preview{background:linear-gradient(135deg,rgba(30,37,80,0.8),rgba(26,37,80,0.8));border:1px solid rgba(108,143,255,0.2);border-radius:12px;padding:13px;margin-bottom:10px;display:none;}
+.cpd-preview.show{display:block;}
+.cpd-prev-title{font-size:9px;font-weight:700;color:#3e4260;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.cpd-prev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cpd-prev-cell{text-align:center;}
+.cpd-prev-lbl{font-size:9px;color:#3e4260;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
+.cpd-prev-val{font-size:16px;font-weight:900;}
+
+/* Result toggles */
+.res-row{display:flex;gap:6px;flex-wrap:wrap;}
+.res-btn{flex:1;min-width:60px;padding:10px 4px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.03);color:var(--text2);font-weight:500;cursor:pointer;font-size:12px;font-family:inherit;text-align:center;transition:all .15s;}
+.res-btn.a-win{border-color:var(--green);background:var(--gbg);color:var(--green);font-weight:800;}
+.res-btn.a-loss{border-color:var(--red);background:var(--rbg);color:var(--red);font-weight:800;}
+.res-btn.a-be{border-color:var(--yellow);background:var(--ybg);color:var(--yellow);font-weight:800;}
+.res-btn.a-cm{border-color:var(--purple);background:var(--pbg);color:var(--purple);font-weight:800;}
+
+/* CM box */
+.cm-section{background:var(--pbg);border:1.5px solid var(--pbr);border-radius:11px;padding:13px;display:none;margin-top:4px;}
+.cm-section.show{display:block;}
+.cm-lbl{font-size:10px;color:var(--purple);font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px;}
+.cm-pnl{background:rgba(0,0,0,0.2);border-radius:8px;padding:9px 12px;margin-top:8px;display:none;justify-content:space-between;align-items:center;}
+.cm-pnl.show{display:flex;}
+
+/* Pair chips */
+.pair-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;}
+.pair-chip{display:flex;}
+.pbtn{padding:5px 10px;border-radius:7px;border:1.5px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.04);color:var(--text3);font-size:11px;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:500;}
+.pbtn.act{border-color:var(--blue);background:var(--bbg);color:var(--blue);font-weight:700;}
+.pbtn.cust{border-radius:7px 0 0 7px;border-right:none;}
+.pdel{padding:5px 7px;border-radius:0 7px 7px 0;border:1.5px solid rgba(255,255,255,0.07);border-left:none;background:rgba(255,255,255,0.04);color:var(--red);cursor:pointer;font-size:10px;}
+.padd{padding:5px 10px;border-radius:7px;border:1.5px dashed rgba(255,255,255,0.1);background:transparent;color:var(--text3);cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;}
+.padd.open{border-color:var(--green);color:var(--green);}
+.pair-inp-row{display:flex;gap:6px;margin-top:7px;}
+.pair-inp-row .iw{flex:1;}
+.btn-addpair{background:var(--green);color:#000;border:none;border-radius:9px;padding:0 13px;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap;height:38px;font-family:inherit;}
+
+/* Save button */
+.btn-save{width:100%;margin:14px 0 0;background:linear-gradient(135deg,var(--blue),#5b7df0);color:#fff;border:none;border-radius:13px;padding:14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(108,143,255,0.3);}
+
+/* Confirm modal */
+.conf-overlay{position:fixed;inset:0;background:rgba(5,7,15,0.88);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;}
+.conf-overlay.show{display:flex;}
+.conf-box{background:#1a1d2e;border:1px solid rgba(255,92,92,0.25);border-radius:18px;padding:26px 22px;max-width:300px;width:90%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.5);}
+.conf-icon{font-size:28px;margin-bottom:10px;}
+.conf-title{font-size:15px;font-weight:800;color:#fff;margin-bottom:6px;}
+.conf-sub{font-size:12px;color:var(--text2);margin-bottom:20px;line-height:1.5;}
+.conf-btns{display:flex;gap:8px;}
+.conf-cancel{flex:1;padding:11px;border-radius:11px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.conf-ok{flex:1;padding:11px;border-radius:11px;border:none;background:var(--red);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(255,92,92,0.3);}
+
+/* Set balance modal */
+.bal-modal{position:fixed;inset:0;background:rgba(5,7,15,0.88);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;}
+.bal-modal.show{display:flex;}
+.bal-modal-box{background:#1a1d2e;border:1px solid rgba(108,143,255,0.2);border-radius:18px;padding:26px 22px;max-width:300px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,0.5);}
+.bal-modal-title{font-size:15px;font-weight:800;color:#fff;text-align:center;margin-bottom:4px;}
+.bal-modal-sub{font-size:11px;color:var(--text2);text-align:center;margin-bottom:16px;}
+.bal-modal input{width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(108,143,255,0.3);border-radius:11px;padding:13px;font-size:20px;font-weight:800;color:#fff;font-family:inherit;outline:none;text-align:center;margin-bottom:14px;}
+.bal-modal-btns{display:flex;gap:8px;}
+.bal-modal-cancel{flex:1;padding:11px;border-radius:11px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+.bal-modal-ok{flex:1;padding:11px;border-radius:11px;border:none;background:var(--blue);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(108,143,255,0.3);}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1d2e;border:1px solid rgba(255,255,255,0.1);border-radius:11px;padding:11px 18px;font-size:13px;font-weight:600;color:#eef0f8;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:300;white-space:nowrap;pointer-events:none;display:none;}
+
+/* Filter */
+.filter-row{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;}
+.filter-select{background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:var(--text2);font-size:11px;padding:5px 9px;font-family:inherit;outline:none;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Header -->
+<div class="hdr">
+  <div>
+    <h1>📒 <span>Trading Journal</span></h1>
+    <p>Fixed Risk · Compounding · MT5</p>
+  </div>
+  <button class="btn-new" onclick="openNew()">+ Catat Trade</button>
+</div>
+
+<!-- Balance Hero Card -->
+<div class="bal-hero">
+  <div class="bal-hero-top">
+    <div>
+      <div class="bal-label">Current Balance</div>
+      <div class="bal-amount" id="balAmount" style="color:#3dd68c">$0.00</div>
+      <div class="bal-growth" id="balGrowth" style="color:#3dd68c">+0.00%</div>
+      <div class="bal-start" id="balStart">Modal awal: $0.00</div>
+    </div>
+    <button class="bal-edit-btn" onclick="openBalModal()">✏️ Set Modal</button>
+  </div>
+  <div class="bal-grid">
+    <div class="bal-cell"><div class="bl">Total P/L</div><div class="bv" id="balPL" style="color:#3dd68c">$0</div></div>
+    <div class="bal-cell"><div class="bl">Win Rate</div><div class="bv" id="balWR" style="color:#7b80a0">0%</div></div>
+    <div class="bal-cell"><div class="bl">Total Trade</div><div class="bv" id="balTotal" style="color:#6c8fff">0</div></div>
+    <div class="bal-cell"><div class="bl">Best Trade</div><div class="bv" id="balBest" style="color:#3dd68c">$0</div></div>
+  </div>
+  <div class="bal-bar-wrap"><div class="bal-bar" id="balBar" style="width:0%;background:linear-gradient(90deg,#6c8fff,#3dd68c)"></div></div>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="sc"><div class="v" id="sTotal" style="color:#6c8fff">0</div><div class="l">Total</div></div>
+  <div class="sc"><div class="v" id="sWin"   style="color:#3dd68c">0</div><div class="l">Win</div></div>
+  <div class="sc"><div class="v" id="sLoss"  style="color:#ff5c5c">0</div><div class="l">Loss</div></div>
+  <div class="sc"><div class="v" id="sWR"    style="color:#7b80a0">0%</div><div class="l">Win Rate</div></div>
+</div>
+
+<!-- Growth Chart -->
+<div class="growth-card" id="growthCard" style="display:none">
+  <div class="growth-title">📈 Balance Growth</div>
+  <div class="growth-bars" id="growthBars"></div>
+</div>
+
+<!-- Monthly -->
+<div id="secMonthly" style="display:none">
+  <div class="sec">📅 Win Rate Bulanan</div>
+  <div id="listMonthly"></div>
+</div>
+
+<!-- Trade List -->
+<div id="secTrades" style="display:none">
+  <div class="filter-row">
+    <span class="sec" style="margin:0">🗒 Riwayat Trade</span>
+    <select class="filter-select" id="filterMonth" onchange="renderTrades()">
+      <option value="">Semua Bulan</option>
+    </select>
+  </div>
+</div>
+<div id="listTrades">
+  <div class="empty" id="emptyState">
+    <div class="ico">📭</div>
+    <p>Belum ada trade.<br>Klik "+ Catat Trade" untuk mulai.</p>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- ═══ MODAL CATAT TRADE ═══ -->
+<div class="overlay" id="modalOverlay" style="display:none" onclick="if(event.target===this)closeModal()">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-hdr">
+    <div class="modal-title" id="modalTitle">📌 Catat Trade Baru</div>
+    <button class="btn-close" onclick="closeModal()">✕</button>
+  </div>
+  <div class="fbody">
+
+    <div class="fsec">① Setup</div>
+    <div class="fg2">
+      <div class="field"><label>Tanggal</label><div class="iw"><input type="date" id="fDate"/></div></div>
+      <div class="field"><label>Nama Setup</label><div class="iw"><input type="text" id="fSetup" placeholder="SMC, Breakout..."/></div></div>
+    </div>
+    <div class="field"><label>Pair / Aset</label>
+      <div class="pair-chips" id="pairChips"></div>
+      <button class="padd" id="pairAddBtn" onclick="toggleAddPair()">+ Tambah Pair</button>
+      <div class="pair-inp-row" id="pairInpRow" style="display:none">
+        <div class="iw"><input type="text" id="pairInp" placeholder="Contoh: SOL/USDT" onkeydown="if(event.key==='Enter')addPair()"/></div>
+        <button class="btn-addpair" onclick="addPair()">+ Add</button>
+      </div>
+    </div>
+    <div class="field"><label>Arah Posisi</label>
+      <div class="dir-row">
+        <button class="dir-btn long" id="btnLong"  onclick="setDir('Long')">▲ LONG</button>
+        <button class="dir-btn"      id="btnShort" onclick="setDir('Short')">▼ SHORT</button>
+      </div>
+    </div>
+
+    <div class="fsec">② Kalkulator MT5</div>
+    <div class="fg2">
+      <div class="field"><label>Modal / Margin ($)</label><div class="iw"><input type="number" id="fMargin" placeholder="100" oninput="calc()"/><span class="sfx">$</span></div></div>
+      <div class="field"><label>Risk (%)</label><div class="iw"><input type="number" id="fRisk" placeholder="1" step="0.1" oninput="onRiskInput()"/><span class="sfx">%</span></div></div>
+    </div>
+    <div class="risk-grid" id="riskChips"></div>
+    <div class="fg2">
+      <div class="field"><label>Entry Price</label><div class="iw"><input type="number" id="fEntry" placeholder="79789" oninput="calc()"/></div></div>
+      <div class="field"><label>Stop Loss</label><div class="iw"><input type="number" id="fSL" placeholder="79000" oninput="calc()"/></div></div>
+    </div>
+    <div class="field"><label>Target RR</label><div class="rr-grid" id="rrChips"></div></div>
+
+    <!-- Calc results -->
+    <div class="calc-box" id="calcBox">
+      <div class="calc-hdr">⚡ Kalkulasi MT5 Otomatis</div>
+      <div class="calc-row">
+        <div class="calc-cell"><div class="clbl">Risk $</div><div class="cval" id="cRisk" style="color:#ffd166">—</div></div>
+        <div class="calc-cell"><div class="clbl">Jarak SL</div><div class="cval" id="cSLDist">—</div></div>
+        <div class="calc-cell"><div class="clbl">Lot Size</div><div class="cval" id="cLot" style="color:#a78bfa">—</div></div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-cell"><div class="clbl">Entry</div><div class="cval" id="cEntry">—</div></div>
+        <div class="calc-cell"><div class="clbl">Stop Loss</div><div class="cval" id="cSL" style="color:#ff5c5c">—</div></div>
+        <div class="calc-cell"><div class="clbl">Take Profit ✅</div><div class="cval" id="cTP" style="color:#3dd68c">—</div></div>
+      </div>
+      <div id="calcWarn" style="display:none;padding:8px 12px;font-size:11px;color:#ffd166;background:rgba(255,209,102,0.07);border-top:1px solid rgba(255,209,102,0.12);line-height:1.4;"></div>
+    </div>
+
+    <div class="est-row">
+      <div class="est-box" style="background:var(--gbg);border:1px solid var(--gbr);">
+        <div class="est-lbl">Est. Profit (TP)</div>
+        <div class="est-val" id="estProfit" style="color:var(--green)">—</div>
+        <div class="est-sub" id="estProfitSub" style="color:var(--text3)">—</div>
+      </div>
+      <div class="est-box" style="background:var(--rbg);border:1px solid var(--rbr);">
+        <div class="est-lbl">Est. Loss (SL)</div>
+        <div class="est-val" id="estLoss" style="color:var(--red)">—</div>
+        <div class="est-sub" id="estLossSub" style="color:var(--text3)">—</div>
+      </div>
+    </div>
+
+    <!-- Compounding preview -->
+    <div class="cpd-preview" id="cpdPreview">
+      <div class="cpd-prev-title">🔄 Compounding Preview</div>
+      <div class="cpd-prev-grid">
+        <div class="cpd-prev-cell"><div class="cpd-prev-lbl">Balance Sekarang</div><div class="cpd-prev-val" id="cpCur" style="color:#6c8fff">—</div></div>
+        <div class="cpd-prev-cell"><div class="cpd-prev-lbl">Setelah WIN</div><div class="cpd-prev-val" id="cpWin" style="color:#3dd68c">—</div></div>
+        <div class="cpd-prev-cell"><div class="cpd-prev-lbl">Setelah LOSS</div><div class="cpd-prev-val" id="cpLoss" style="color:#ff5c5c">—</div></div>
+        <div class="cpd-prev-cell"><div class="cpd-prev-lbl">Growth (jika WIN)</div><div class="cpd-prev-val" id="cpGrowth" style="color:#3dd68c">—</div></div>
+      </div>
+    </div>
+
+    <div class="fsec">③ Hasil Trade</div>
+    <div class="field"><label>Hasil</label>
+      <div class="res-row">
+        <button class="res-btn" id="btnWin"  onclick="setResult('Win')">✅ Win</button>
+        <button class="res-btn" id="btnLoss" onclick="setResult('Loss')">❌ Loss</button>
+        <button class="res-btn" id="btnBE"   onclick="setResult('BE')">🟡 BE</button>
+        <button class="res-btn" id="btnCM"   onclick="setResult('CM')">🔐 Manual</button>
+      </div>
+    </div>
+
+    <!-- Close Manual -->
+    <div class="cm-section" id="cmSection">
+      <div class="cm-lbl">🔐 Harga Close Manual</div>
+      <div class="iw"><input type="number" id="fClose" placeholder="Harga close..." oninput="calcCM()"/></div>
+      <div class="cm-pnl" id="cmPnl">
+        <span style="font-size:12px;color:var(--text2)">Profit / Loss</span>
+        <span id="cmPnlVal" style="font-weight:900;font-size:15px;">—</span>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:10px;"><label>Catatan (opsional)</label>
+      <textarea class="inp" id="fNotes" rows="2" placeholder="Setup, alasan entry, evaluasi..."></textarea>
+    </div>
+
+    <button class="btn-save" id="btnSave" onclick="saveTrade()">💾 Simpan Trade</button>
+  </div>
+</div>
+</div>
+
+<!-- Set Balance Modal -->
+<div class="bal-modal" id="balModal" onclick="if(event.target===this)closeBalModal()">
+  <div class="bal-modal-box">
+    <div style="font-size:28px;text-align:center;margin-bottom:10px;">💼</div>
+    <div class="bal-modal-title">Set Modal Awal</div>
+    <div class="bal-modal-sub">Ini adalah balance awal untuk compounding</div>
+    <input type="number" id="balInput" placeholder="Contoh: 1000" onkeydown="if(event.key==='Enter')saveBalModal()"/>
+    <div class="bal-modal-btns">
+      <button class="bal-modal-cancel" onclick="closeBalModal()">Batal</button>
+      <button class="bal-modal-ok"     onclick="saveBalModal()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="conf-overlay" id="confOverlay" onclick="if(event.target===this)confCancel()">
+  <div class="conf-box">
+    <div class="conf-icon">🗑️</div>
+    <div class="conf-title">Hapus Trade?</div>
+    <div class="conf-sub">Trade ini akan dihapus permanen.<br>Balance compounding akan ikut disesuaikan.</div>
+    <div class="conf-btns">
+      <button class="conf-cancel" onclick="confCancel()">Batal</button>
+      <button class="conf-ok"     onclick="confOK()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Hidden -->
+<input type="hidden" id="fTP"/>
+<input type="hidden" id="fLot"/>
+
+<script>
+// ══ STATE ════════════════════════════════════════════════════
+let trades      = JSON.parse(localStorage.getItem('tjv9_trades')||'[]');
+let customPairs = JSON.parse(localStorage.getItem('tjv9_pairs') ||'[]');
+let startBal    = parseFloat(localStorage.getItem('tjv9_startbal')||'0');
+
+let editId=null, posDir='Long', result='Win', selRR=2, selRisk=1, selPair='BTCUSD';
+let pendingDelId=null;
+
+const DEF_PAIRS    = ['BTCUSD','XAUUSD'];
+const RR_PRESETS   = [1,2,3,5];
+const RISK_PRESETS = [0.5,1,2,3];
+const MONTHS       = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+function persist(){
+  localStorage.setItem('tjv9_trades',  JSON.stringify(trades));
+  localStorage.setItem('tjv9_pairs',   JSON.stringify(customPairs));
+  localStorage.setItem('tjv9_startbal',String(startBal));
+}
+function allPairs(){ return [...DEF_PAIRS,...customPairs]; }
+function today()   { return new Date().toISOString().split('T')[0]; }
+function g(id)     { return document.getElementById(id); }
+function gv(id)    { return parseFloat((g(id)||{}).value)||0; }
+function sv(id,v)  { const e=g(id); if(e) e.textContent=v; }
+function fmt(n,d=2){ return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+
+// ── Toast ──────────────────────────────────────────────────────
+function showToast(msg,dur=2500){
+  const t=g('toast'); if(!t) return;
+  t.textContent=msg; t.style.display='block';
+  setTimeout(()=>{ t.style.display='none'; },dur);
+}
+
+// ── Current balance = startBal + sum of all profits ────────────
+function currentBalance(){
+  if(!startBal) return 0;
+  return startBal + trades.reduce((s,t)=>s+(parseFloat(t.profit)||0),0);
+}
+
+// ── Lot formula per pair ───────────────────────────────────────
+function calcLot(pair,riskDollar,slDist){
+  if(!slDist) return 0;
+  if(pair==='XAUUSD') return riskDollar/(slDist*100);
+  return riskDollar/slDist;
+}
+function lotDec(pair){ return pair==='XAUUSD'?2:(pair==='BTCUSD'?4:5); }
+
+// ── Direction ─────────────────────────────────────────────────
+function setDir(d){
+  posDir=d;
+  const bl=g('btnLong'),bs=g('btnShort');
+  if(bl) bl.className='dir-btn'+(d==='Long'?' long':'');
+  if(bs) bs.className='dir-btn'+(d==='Short'?' short':'');
+  calc();
+}
+
+// ── RR & Risk chips ───────────────────────────────────────────
+function renderRR(){
+  const el=g('rrChips'); if(!el) return;
+  el.innerHTML=RR_PRESETS.map(r=>
+    `<button class="rr-chip${selRR===r?' act':''}" onclick="setRR(${r})">${r}R</button>`).join('');
+}
+function setRR(r){ selRR=r; renderRR(); calc(); }
+function renderRiskChips(){
+  const el=g('riskChips'); if(!el) return;
+  el.innerHTML=RISK_PRESETS.map(r=>
+    `<button class="risk-chip${selRisk===r?' act':''}" onclick="setRiskP(${r})">${r}%</button>`).join('');
+}
+function setRiskP(r){ selRisk=r; const e=g('fRisk'); if(e) e.value=r; renderRiskChips(); calc(); }
+function onRiskInput(){ const v=parseFloat(g('fRisk').value)||0; selRisk=v; renderRiskChips(); calc(); }
+
+// ── Result toggles ────────────────────────────────────────────
+function setResult(r){
+  result=r;
+  ['Win','Loss','BE','CM'].forEach(x=>{ const e=g('btn'+x); if(e) e.className='res-btn'+(r===x?' a-'+x.toLowerCase():''); });
+  const cs=g('cmSection'); if(cs) cs.className=r==='CM'?'cm-section show':'cm-section';
+}
+
+// ── Pair chips ────────────────────────────────────────────────
+function renderPairs(){
+  const el=g('pairChips'); if(!el) return;
+  el.innerHTML=allPairs().map(p=>{
+    const isC=customPairs.includes(p),isA=p===selPair;
+    return `<div class="pair-chip">
+      <button class="pbtn${isA?' act':''}${isC?' cust':''}" onclick="selP('${p}')">${p}</button>
+      ${isC?`<button class="pdel" onclick="delPair('${p}')">✕</button>`:''}
+    </div>`;
+  }).join('');
+}
+function selP(p){ selPair=p; renderPairs(); calc(); }
+function toggleAddPair(){
+  const row=g('pairInpRow'),btn=g('pairAddBtn');
+  const open=row.style.display==='none';
+  row.style.display=open?'flex':'none';
+  if(btn){ btn.textContent=open?'✕ Batal':'+ Tambah Pair'; btn.className=open?'padd open':'padd'; }
+  if(open&&g('pairInp')) g('pairInp').focus();
+}
+function addPair(){
+  const val=g('pairInp').value.trim().toUpperCase();
+  if(!val) return;
+  if(allPairs().includes(val)){ showToast('⚠️ Pair sudah ada!'); return; }
+  customPairs.push(val); selPair=val; persist(); g('pairInp').value=''; toggleAddPair(); renderPairs(); calc();
+}
+function delPair(p){
+  customPairs=customPairs.filter(x=>x!==p);
+  if(selPair===p) selPair=DEF_PAIRS[0];
+  persist(); renderPairs();
+}
+
+// ── Main calc ─────────────────────────────────────────────────
+function calc(){
+  const margin=gv('fMargin'), risk=parseFloat(g('fRisk').value)||selRisk;
+  const entry=gv('fEntry'), sl=gv('fSL');
+  const cb=g('calcBox');
+
+  if(!margin||!entry||!sl){ if(cb) cb.style.display='none'; clearEst(); clearCpdPreview(); return; }
+  const slDist=Math.abs(entry-sl);
+  if(!slDist){ if(cb) cb.style.display='none'; clearEst(); clearCpdPreview(); return; }
+
+  const riskDollar=margin*(risk/100);
+  const lot=calcLot(selPair,riskDollar,slDist);
+  const ld=lotDec(selPair);
+  const tp=posDir==='Long'?entry+(slDist*selRR):entry-(slDist*selRR);
+  const estP=riskDollar*selRR, estL=riskDollar;
+  const pDec=entry>1000?2:4;
+
+  if(cb) cb.style.display='';
+  sv('cRisk',   '$'+fmt(riskDollar));
+  sv('cSLDist', fmt(slDist,slDist<10?4:2)+'pts');
+  sv('cLot',    lot.toFixed(ld)+' lot');
+  sv('cEntry',  fmt(entry,pDec));
+  sv('cSL',     fmt(sl,pDec));
+  sv('cTP',     fmt(tp,pDec));
+
+  const warnEl=g('calcWarn');
+  const minLot=selPair==='XAUUSD'?0.01:0.001;
+  if(warnEl){ if(lot<minLot){ warnEl.style.display=''; warnEl.textContent='⚠️ SL terlalu jauh untuk balance ini. Pertimbangkan perkecil SL atau naikkan risk.'; } else warnEl.style.display='none'; }
+
+  g('fTP').value=tp.toFixed(pDec);
+  g('fLot').value=lot.toFixed(ld);
+
+  const m=margin;
+  const pPct=(estP/m*100).toFixed(2), lPct=(estL/m*100).toFixed(2);
+  sv('estProfit', '+$'+fmt(estP)); sv('estProfitSub', '+'+pPct+'% dari margin');
+  sv('estLoss',   '-$'+fmt(estL)); sv('estLossSub',   '-'+lPct+'% dari margin');
+
+  // Compounding preview
+  const curBal=currentBalance();
+  if(curBal>0){
+    const balWin=curBal+estP, balLoss=curBal-estL;
+    const growthWin=startBal>0?((balWin-startBal)/startBal*100):0;
+    const pr=g('cpdPreview'); if(pr) pr.className='cpd-preview show';
+    sv('cpCur',    '$'+fmt(curBal));
+    sv('cpWin',    '$'+fmt(balWin));
+    sv('cpLoss',   '$'+fmt(Math.max(0,balLoss)));
+    sv('cpGrowth', (growthWin>=0?'+':'')+growthWin.toFixed(2)+'%');
+    const gEl=g('cpGrowth'); if(gEl) gEl.style.color=growthWin>=0?'#3dd68c':'#ff5c5c';
+  } else clearCpdPreview();
+
+  if(result==='CM') calcCM();
+}
+
+function clearEst(){
+  ['estProfit','estLoss','estProfitSub','estLossSub'].forEach(id=>sv(id,'—'));
+}
+function clearCpdPreview(){
+  const pr=g('cpdPreview'); if(pr) pr.className='cpd-preview';
+}
+
+// ── CM calc ───────────────────────────────────────────────────
+function calcCM(){
+  const entry=gv('fEntry'),sl=gv('fSL'),close=gv('fClose'),margin=gv('fMargin');
+  const risk=parseFloat(g('fRisk').value)||selRisk;
+  const pnlEl=g('cmPnl'); if(!pnlEl) return;
+  if(!entry||!sl||!close||!margin){ pnlEl.className='cm-pnl'; return; }
+  const riskDollar=margin*(risk/100), slDist=Math.abs(entry-sl);
+  if(!slDist){ pnlEl.className='cm-pnl'; return; }
+  const lot=calcLot(selPair,riskDollar,slDist);
+  const move=posDir==='Long'?close-entry:entry-close;
+  const pnl=selPair==='XAUUSD'?move*lot*100:move*lot;
+  pnlEl.className='cm-pnl show';
+  const el=g('cmPnlVal');
+  if(el){ el.textContent=(pnl>=0?'+':'')+'$'+fmt(Math.abs(pnl)); el.style.color=pnl>=0?'#3dd68c':'#ff5c5c'; }
+}
+
+// ── Balance Modal ─────────────────────────────────────────────
+function openBalModal(){
+  const m=g('balModal'); if(m) m.className='bal-modal show';
+  const inp=g('balInput'); if(inp){ inp.value=startBal||''; setTimeout(()=>inp.focus(),100); }
+}
+function closeBalModal(){ const m=g('balModal'); if(m) m.className='bal-modal'; }
+function saveBalModal(){
+  const val=parseFloat(g('balInput').value)||0;
+  if(!val){ showToast('⚠️ Masukkan angka yang valid'); return; }
+  startBal=val; persist(); renderAll(); closeBalModal();
+  showToast('✅ Modal awal disimpan: $'+fmt(val));
+}
+
+// ── Confirm delete ────────────────────────────────────────────
+function delTrade(id){ pendingDelId=id; const o=g('confOverlay'); if(o) o.className='conf-overlay show'; }
+function confCancel(){ pendingDelId=null; const o=g('confOverlay'); if(o) o.className='conf-overlay'; }
+function confOK(){
+  if(pendingDelId){ trades=trades.filter(t=>t.id!==pendingDelId); persist(); renderAll(); showToast('✅ Trade dihapus'); }
+  pendingDelId=null; const o=g('confOverlay'); if(o) o.className='conf-overlay';
+}
+
+// ── Modal open/close ──────────────────────────────────────────
+function resetForm(){
+  const cb=g('calcBox'); if(cb) cb.style.display='none';
+  const cs=g('cmSection'); if(cs) cs.className='cm-section';
+  const cp=g('cmPnl'); if(cp) cp.className='cm-pnl';
+  clearCpdPreview(); clearEst();
+  const pi=g('pairInpRow'); if(pi) pi.style.display='none';
+  const pa=g('pairAddBtn'); if(pa){ pa.textContent='+ Tambah Pair'; pa.className='padd'; }
+}
+function openNew(){
+  editId=null; posDir='Long'; result='Win'; selRR=2; selRisk=1;
+  selPair=allPairs()[0]||'BTCUSD';
+  sv('modalTitle','📌 Catat Trade Baru'); sv('btnSave','💾 Simpan Trade');
+  ['fEntry','fSL','fNotes','fClose','fSetup'].forEach(id=>{ const e=g(id); if(e) e.value=''; });
+  g('fDate').value=today(); g('fMargin').value=''; g('fRisk').value='1';
+  g('fTP').value=''; g('fLot').value='';
+  resetForm(); renderPairs(); renderRR(); renderRiskChips();
+  setDir('Long'); setResult('Win');
+  g('modalOverlay').style.display='flex';
+}
+function openEdit(id){
+  const t=trades.find(x=>x.id===id); if(!t) return;
+  editId=id; posDir=t.dir;
+  result=t.result==='Break Even'?'BE':t.result==='Close Manual'?'CM':t.result;
+  selRR=parseFloat(t.rr)||2; selRisk=parseFloat(t.riskPct)||1; selPair=t.pair;
+  sv('modalTitle','✏️ Edit Trade'); sv('btnSave','💾 Update Trade');
+  const flds={fDate:t.date,fEntry:t.entry,fSL:t.sl,fMargin:t.margin||'',
+              fNotes:t.notes||'',fClose:t.closePrice||'',fSetup:t.setup||'',
+              fTP:t.tp||'',fLot:t.lot||''};
+  Object.entries(flds).forEach(([id,v])=>{ const e=g(id); if(e) e.value=v; });
+  g('fRisk').value=t.riskPct||selRisk;
+  resetForm(); renderPairs(); renderRR(); renderRiskChips();
+  setDir(t.dir); setResult(result); setTimeout(calc,30);
+  g('modalOverlay').style.display='flex';
+}
+function closeModal(){ g('modalOverlay').style.display='none'; }
+
+// ── Save trade ────────────────────────────────────────────────
+function saveTrade(){
+  const entry=g('fEntry').value, sl=g('fSL').value;
+  const margin=g('fMargin').value, tp=g('fTP').value;
+  const lot=g('fLot').value, close=g('fClose').value;
+  const notes=g('fNotes').value, date=g('fDate').value;
+  const setup=g('fSetup').value.trim();
+
+  if(!entry)  { showToast('⚠️ Isi Entry Price!'); return; }
+  if(!sl)     { showToast('⚠️ Isi Stop Loss!'); return; }
+  if(!margin) { showToast('⚠️ Isi Margin!'); return; }
+  if(!tp)     { showToast('⚠️ Pilih Target RR!'); return; }
+  if(result==='CM'&&!close){ showToast('⚠️ Isi harga Close Manual!'); return; }
+
+  const e=parseFloat(entry),s=parseFloat(sl),m=parseFloat(margin);
+  const r=parseFloat(g('fRisk').value)||selRisk;
+  const riskDollar=m*(r/100), slDist=Math.abs(e-s);
+
+  let profit;
+  if(result==='Win')       profit=(riskDollar*selRR).toFixed(2);
+  else if(result==='Loss') profit=(-riskDollar).toFixed(2);
+  else if(result==='BE')   profit='0.00';
+  else {
+    const cp=parseFloat(close), l=calcLot(selPair,riskDollar,slDist);
+    const move=posDir==='Long'?cp-e:e-cp;
+    profit=(selPair==='XAUUSD'?move*l*100:move*l).toFixed(2);
+  }
+
+  const trade={
+    id:editId||String(Date.now()), date, pair:selPair, dir:posDir,
+    entry,sl,tp, margin, lot:lot||null,
+    riskPct:r.toString(), riskDollar:riskDollar.toFixed(2),
+    rr:selRR.toString(), profit, setup:setup||null,
+    result:result==='BE'?'Break Even':result==='CM'?'Close Manual':result,
+    closePrice:close||null, notes:notes.trim(),
+    // snapshot balance setelah trade ini
+    balBefore: currentBalance().toFixed(2),
+    balAfter:  (currentBalance()+(parseFloat(profit)||0)).toFixed(2)
+  };
+
+  if(editId) trades=trades.map(t=>t.id===editId?trade:t);
+  else       trades.unshift(trade);
+  persist(); renderAll(); closeModal();
+  showToast(editId?'✅ Trade diupdate!':'✅ Trade disimpan!');
+}
+
+// ── Helpers color ─────────────────────────────────────────────
+function rCol(r){ return r==='Win'?'#3dd68c':r==='Loss'?'#ff5c5c':r==='Close Manual'?'#a78bfa':'#ffd166'; }
+function rBg(r) { return r==='Win'?'rgba(61,214,140,0.1)':r==='Loss'?'rgba(255,92,92,0.1)':r==='Close Manual'?'rgba(167,139,250,0.1)':'rgba(255,209,102,0.1)'; }
+function rBr(r) { return r==='Win'?'rgba(61,214,140,0.25)':r==='Loss'?'rgba(255,92,92,0.25)':r==='Close Manual'?'rgba(167,139,250,0.25)':'rgba(255,209,102,0.25)'; }
+function dCol(d){ return d==='Long'?'#3dd68c':'#ff5c5c'; }
+function dBg(d) { return d==='Long'?'rgba(61,214,140,0.12)':'rgba(255,92,92,0.12)'; }
+
+// ── Render Balance Hero ───────────────────────────────────────
+function renderBalance(){
+  const cur=currentBalance();
+  const pl=cur-startBal;
+  const growth=startBal>0?((cur-startBal)/startBal*100):0;
+  const wins=trades.filter(t=>t.result==='Win');
+  const best=wins.length?Math.max(...wins.map(t=>parseFloat(t.profit)||0)):0;
+  const wr=trades.length?Math.round(wins.length/trades.length*100):0;
+
+  const balEl=g('balAmount');
+  if(balEl){ balEl.textContent='$'+fmt(cur); balEl.style.color=cur>=startBal?'#3dd68c':'#ff5c5c'; }
+  const gEl=g('balGrowth');
+  if(gEl){ gEl.textContent=(growth>=0?'+':'')+growth.toFixed(2)+'%'; gEl.style.color=growth>=0?'#3dd68c':'#ff5c5c'; }
+  sv('balStart', 'Modal awal: $'+fmt(startBal));
+
+  const plEl=g('balPL');
+  if(plEl){ plEl.textContent=(pl>=0?'+':'')+'$'+fmt(Math.abs(pl),0); plEl.style.color=pl>=0?'#3dd68c':'#ff5c5c'; }
+  const wrEl=g('balWR');
+  if(wrEl){ wrEl.textContent=wr+'%'; wrEl.style.color=wr>=50?'#3dd68c':'#ff5c5c'; }
+  sv('balTotal', trades.length);
+  sv('balBest', '+$'+fmt(best,0));
+
+  // usage bar: used margin vs total
+  const usedMgn=trades.reduce((s,t)=>s+(parseFloat(t.margin)||0),0);
+  const pct=startBal>0?Math.min(100,usedMgn/startBal*100):0;
+  const bar=g('balBar');
+  if(bar){ bar.style.width=pct+'%'; bar.style.background=pct>80?'linear-gradient(90deg,#ff5c5c,#ff8c00)':pct>50?'linear-gradient(90deg,#ffd166,#ff8c00)':'linear-gradient(90deg,#6c8fff,#3dd68c)'; }
+}
+
+// ── Render stats ──────────────────────────────────────────────
+function renderStats(){
+  const w=trades.filter(t=>t.result==='Win').length;
+  const l=trades.filter(t=>t.result==='Loss').length;
+  const wr=trades.length?Math.round(w/trades.length*100):0;
+  sv('sTotal',trades.length); sv('sWin',w); sv('sLoss',l);
+  const wrEl=g('sWR'); if(wrEl){ wrEl.textContent=wr+'%'; wrEl.style.color=wr>=50?'#3dd68c':'#ff5c5c'; }
+}
+
+// ── Growth chart ──────────────────────────────────────────────
+function renderGrowth(){
+  const gc=g('growthCard'), bars=g('growthBars'); if(!gc||!bars) return;
+  // build balance progression
+  const sorted=[...trades].sort((a,b)=>a.date?.localeCompare(b.date)||a.id.localeCompare(b.id));
+  const points=[startBal,...sorted.map((_,i)=>{
+    const sub=sorted.slice(0,i+1);
+    return startBal+sub.reduce((s,t)=>s+(parseFloat(t.profit)||0),0);
+  })].slice(-12);
+  if(points.length<2||!startBal){ gc.style.display='none'; return; }
+  gc.style.display='';
+  const maxB=Math.max(...points), minB=Math.min(...points), range=maxB-minB||1;
+  bars.innerHTML=points.map((b,i)=>{
+    const h=Math.max(4,((b-minB)/range)*54);
+    const col=i===0?'#3e4260':b>=(points[i-1]||startBal)?'#3dd68c':'#ff5c5c';
+    return `<div class="gbar-wrap">
+      <div class="gbar" style="height:${h}px;background:${col};"></div>
+      <div class="gbar-lbl">$${fmt(b,0)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Monthly ───────────────────────────────────────────────────
+function renderMonthly(){
+  const map={};
+  trades.forEach(t=>{
+    const k=t.date?t.date.slice(0,7):'?';
+    if(!map[k]) map[k]={w:0,l:0,be:0,cm:0,n:0,pl:0};
+    map[k].n++; map[k].pl+=parseFloat(t.profit)||0;
+    if(t.result==='Win')map[k].w++;
+    else if(t.result==='Loss')map[k].l++;
+    else if(t.result==='Close Manual')map[k].cm++;
+    else map[k].be++;
+  });
+  const keys=Object.keys(map).sort((a,b)=>b.localeCompare(a));
+  const sec=g('secMonthly'); if(!sec) return;
+  if(!keys.length){ sec.style.display='none'; return; }
+  sec.style.display='';
+  g('listMonthly').innerHTML=keys.map(k=>{
+    const m=map[k], wr=Math.round(m.w/m.n*100);
+    const wc=wr>=60?'#3dd68c':wr>=40?'#ffd166':'#ff5c5c';
+    const [yr,mo]=k.split('-');
+    const pc=m.pl>=0?'#3dd68c':'#ff5c5c';
+    return `<div class="mc">
+      <div class="mh"><span class="mn">${MONTHS[parseInt(mo)-1]} ${yr}</span><span class="mw" style="color:${wc}">${wr}% WR</span></div>
+      <div class="mr">
+        <div class="mce"><div class="ml">Total</div><div class="mv" style="color:#6c8fff">${m.n}</div></div>
+        <div class="mce"><div class="ml">Win</div><div class="mv" style="color:#3dd68c">${m.w}</div></div>
+        <div class="mce"><div class="ml">Loss</div><div class="mv" style="color:#ff5c5c">${m.l}</div></div>
+        ${m.cm?`<div class="mce"><div class="ml">Manual</div><div class="mv" style="color:#a78bfa">${m.cm}</div></div>`:''}
+        ${m.be?`<div class="mce"><div class="ml">BE</div><div class="mv" style="color:#ffd166">${m.be}</div></div>`:''}
+        <div class="mce"><div class="ml">P/L</div><div class="mv" style="color:${pc}">${m.pl>=0?'+':''}$${fmt(Math.abs(m.pl),0)}</div></div>
+      </div>
+      <div class="wbar"><div class="wbarf" style="width:${wr}%;background:${wc}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Trades ────────────────────────────────────────────────────
+function renderTrades(){
+  const list=g('listTrades'), empty=g('emptyState'), lbl=g('secTrades');
+  if(empty){ empty.style.display='none'; document.body.appendChild(empty); }
+
+  const filterEl=g('filterMonth');
+  if(filterEl){
+    const months=[...new Set(trades.map(t=>t.date?t.date.slice(0,7):null).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
+    const cur=filterEl.value;
+    filterEl.innerHTML='<option value="">Semua Bulan</option>'+
+      months.map(m=>{ const[yr,mo]=m.split('-'); return `<option value="${m}"${m===cur?' selected':''}>${MONTHS[parseInt(mo)-1]} ${yr}</option>`; }).join('');
+  }
+  const filterVal=filterEl?filterEl.value:'';
+  const ft=filterVal?trades.filter(t=>t.date&&t.date.startsWith(filterVal)):trades;
+
+  if(!ft.length){
+    list.innerHTML='';
+    if(empty){ empty.style.display=''; list.appendChild(empty); }
+    if(lbl) lbl.style.display=trades.length?'':'none'; return;
+  }
+  if(lbl) lbl.style.display='';
+
+  list.innerHTML=ft.map(t=>{
+    const isCM=t.result==='Close Manual';
+    const pnl=parseFloat(t.profit)||0, pCol=pnl>=0?'#3dd68c':'#ff5c5c';
+    const pStr=t.profit!=null?((pnl>=0?'+':'')+'$'+fmt(Math.abs(pnl))):'';
+    const balAfter=parseFloat(t.balAfter)||0;
+    return `<div class="tc" style="border-left-color:${rCol(t.result)}">
+      <div class="tt">
+        <div>
+          <div class="tbadges">
+            <span class="tpair">${t.pair}</span>
+            <span class="badge" style="background:${dBg(t.dir)};color:${dCol(t.dir)}">${t.dir}</span>
+            <span class="badge" style="background:${rBg(t.result)};color:${rCol(t.result)};border:1px solid ${rBr(t.result)}">${t.result}</span>
+          </div>
+          <div class="tdate">${t.date}${t.setup?' · <span style="color:#a78bfa;font-weight:700">'+t.setup+'</span>':''}</div>
+        </div>
+        <div class="tright">
+          <div class="trrl">R/R</div>
+          <div class="trrv">${t.rr}R</div>
+          ${pStr?`<div class="tpnl" style="color:${pCol}">${pStr}</div>`:''}
+          ${balAfter&&startBal?`<div class="tbal">Bal: $${fmt(balAfter,0)}</div>`:''}
+        </div>
+      </div>
+      <div class="prow">
+        <div class="pcell"><div class="pl">Entry</div><div class="pv" style="color:#eef0f8">${t.entry}</div></div>
+        <div class="pcell"><div class="pl">SL</div><div class="pv" style="color:#ff5c5c">${t.sl}</div></div>
+        <div class="pcell"><div class="pl">TP</div><div class="pv" style="color:#3dd68c">${t.tp}</div></div>
+        <div class="pcell"><div class="pl">Margin</div><div class="pv" style="color:#6c8fff">$${t.margin||'—'}</div></div>
+        <div class="pcell"><div class="pl">Lot</div><div class="pv" style="color:#7b80a0">${t.lot||'—'}</div></div>
+        ${isCM?`<div class="pcell"><div class="pl">Close</div><div class="pv" style="color:#a78bfa">${t.closePrice}</div></div>`:''}
+      </div>
+      ${t.riskDollar?`<div style="margin-top:6px;font-size:10px;color:#3e4260;">Risk: <b style="color:#ffd166">$${t.riskDollar}</b> · <b style="color:#ffd166">${t.riskPct}%</b></div>`:''}
+      ${t.notes?`<div class="tnotes">📝 ${t.notes}</div>`:''}
+      <div class="ta">
+        <button class="btn-ed" onclick="openEdit('${t.id}')">✏️ Edit</button>
+        <button class="btn-dl" onclick="delTrade('${t.id}')">Hapus</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  if(empty){ empty.style.display='none'; list.appendChild(empty); }
+}
+
+function renderAll(){
+  renderBalance();
+  renderStats();
+  renderGrowth();
+  renderMonthly();
+  renderTrades();
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
